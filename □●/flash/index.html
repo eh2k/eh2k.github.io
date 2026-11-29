@@ -6,10 +6,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>□● Squares &amp; Circles</title>
 
-  <link href="./vendor/halfmoon-2.0.2.min.css" rel="stylesheet" />
-  <link href="./vendor/fonts.css" rel="stylesheet" />
-  <link href="./theme.css" rel="stylesheet" />
-  <script src="./js/index.js" type="module"></script>
+  <!-- where the web app's files are: beside this one here, online in v/<version>/ (stage.sh writes that in here and into
+       each src and href that begins with "./"), so that a page never gets files of two versions -->
+  <script>window.scBase = "./v/bb7ad1ef4d47/";</script>
+  <link href="./v/bb7ad1ef4d47/vendor/halfmoon-2.0.2.purged.css" rel="stylesheet" />
+  <link href="./v/bb7ad1ef4d47/vendor/fonts.css" rel="stylesheet" />
+  <link href="./v/bb7ad1ef4d47/theme.css" rel="stylesheet" />
+  <script src="./v/bb7ad1ef4d47/js/index.js" type="module"></script>
+  <!-- the modules index.js imports through others, asked for at once (else one round trip per level of imports, five
+       before the emulator could fetch wasm/demo.wasm); one not imported any more costs a request, nothing else -->
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/firmware.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/remoteBulk.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/knobs.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/scope.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/emulator-audio.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/appfiles.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/mcpflash.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/zip.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/vibestore.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/syx.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/mcp.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/appbuild.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/highlight.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/oldapps.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/flasher.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/roms.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/js/dfuse.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/vendor/webmidi-3.1.14.esm.min.js" />
+  <link rel="modulepreload" href="./v/bb7ad1ef4d47/vendor/intel-hex-1.4.0.js" />
+  <!-- the same for the module page, the one most visits start on: the router (renderRoute) asks for it only once
+       js/index.js and all its imports are there, then one round trip each for the page, its module and their imports.
+       Not for the other pages: their bandwidth is for their own files -->
+  <script>
+    if (/^#?(module)?$/.test(location.hash) && !/[?&]emu=/.test(location.search)) {
+      const preload = (rel, href) => document.head.append(Object.assign(document.createElement("link"),
+        rel == "preload" ? { rel, as: "fetch", crossOrigin: "anonymous", href } : { rel, href }));
+      for (const f of ["module.html", "module.js"])
+        preload("preload", scBase + "pages/module/" + f); // the router fetch()es both
+      for (const f of ["pages/module/firmware.js", "pages/module/apps.js", "pages/module/extras.js",
+        "pages/module/notes.js", "js/fv1emu.js", "js/dxfm.js", "js/seq303.js", "js/seq303midi.js", "js/breaks.js",
+        "js/breakpack.mjs"])
+        preload("modulepreload", scBase + f);
+    }
+  </script>
 </head>
 
 <body>
@@ -25,10 +64,22 @@
 
       <div class="sc-card">
         <div class="sc-device">
-          <div class="sc-thumb"><img id="img_module" src="img/u_oc.png" alt="" hidden /></div>
+          <div class="sc-thumb"><img id="img_module" src="./v/bb7ad1ef4d47/img/u_oc.webp" alt="" hidden /></div>
           <div class="sc-device-text">
             <span class="sc-device-name" id="device_name">No module</span>
             <span class="sc-status" id="device_status">not connected</span>
+            <!-- pages under Module as the Emulator, lit while one shows (renderRoute), with a module connected
+                 (js/index.js updateHeader()): the module live (#monitor, pages/monitor); the module by remote, its
+                 display, keys, knobs, settings and MIDI (#remote, pages/remote). Parts of them for insiders 2 -->
+            <a class="btn sc-page-btn" id="monitor_btn" href="#monitor" hidden
+              title="The module live: CPU load, inputs, output levels, MIDI in, the last crash"><svg viewBox="0 0 24 24"
+                width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>Monitor</a>
+            <a class="btn sc-page-btn" id="remote_btn" href="#remote" hidden
+              title="The module by remote: its display and keys, the parameters as knobs, clock, timing, MIDI"><svg
+                viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19"
+                  rx="2.5" /><circle cx="12" cy="8" r="2" /><path d="M10 14h4M10 17.5h4" /></svg>Remote</a>
           </div>
         </div>
         <div class="sc-device-sub"><span id="connected"></span><span id="device_fw"></span></div>
@@ -40,17 +91,19 @@
       </div>
 
       <nav class="sc-nav" aria-label="Pages">
-        <!-- Live and Debug: tabs of the module page (js/index.js scModuleTabs), not here -->
+        <!-- Monitor and Remote: pages under Module, their buttons in the card above -->
         <a href="#module" data-tab="module"><span>Module</span><span class="count" id="nav_updates"></span></a>
         <a href="#loader" data-tab="loader"><span>Install loader</span></a>
       </nav>
 
       <!-- at the bottom of the sidebar: the project on GitHub (the release repository; the GitHub mark of Primer
-           Octicons, MIT), the privacy notice (pages/privacy/privacy.html) -->
+           Octicons, MIT), the commit the web app online was put together from (#sc_build: stage.sh writes it in,
+           empty and not shown in the checkout, serve.sh; theme.css shows it at the right edge of the page, on the
+           height of this foot), the privacy notice (pages/privacy/privacy.html) -->
       <div class="sc-side-foot">
         <a href="https://github.com/eh2k/squares-and-circles" target="_blank" rel="noopener"><svg viewBox="0 0 16 16"
             aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
-            /></svg>GitHub</a>
+            /></svg>GitHub</a><span class="sc-build" id="sc_build" title="web app of dcb8f63f0f838b9fdaa3a714403ed897b9184d65, 2026-12-22 13:12 UTC">dcb8f63f</span>
         <a href="#privacy">Privacy</a>
       </div>
     </aside>
@@ -60,7 +113,7 @@
     <!-- the Emulator page (#emulator, under Module: no entry of its own in the sidebar): an app in the emulator, its display, a trigger on T1, its parameters as knobs,
          sound, MIDI in (js/emulator.js). Beside #app, not in it: it keeps running while the router (renderRoute) loads
          the other pages into #app and shows the one or the other; the flash map of the module page, [Try the emulator]
-         without a module, [FV1emu] and [DXFM] open it -->
+         without a module, [FV1emu], [DXFM], [303 Patterns] and [Breaks] open it -->
     <main id="emu_page" class="sc-content" hidden>
       <div class="sc-main">
         <div class="emu-page-head">
@@ -101,7 +154,7 @@
           <div class="sc-cmds vibe-apps" id="vibe_apps_bar">
             <select class="form-select" id="vibe_app_select" aria-label="Saved apps" title="Your saved Let's vibe apps" hidden></select>
             <button class="btn" id="vibe_app_new" title="Create a new empty app">+ New</button>
-            <button class="btn" id="vibe_paste_share" title="Copy a shareable link containing this app's code" hidden>Share link</button>
+            <button class="btn" id="vibe_paste_share" title="Copy a shareable link containing this app's code (too long for a link: a .zip download)" hidden>Share link</button>
             <button class="btn" id="vibe_app_del" title="Delete the selected app" hidden>Delete</button>
           </div>
         </div>
@@ -152,12 +205,16 @@
               <select class="form-select" id="emu_app" aria-label="The engine in the emulator"></select>
               <button class="btn" id="emu_next" title="The engine after this one in the list" aria-label="Next engine">&rsaquo;</button>
             </div>
-            <!-- right in the head: MIDI in (the inputs once on), sound on/off; what they say: their tooltips -->
+            <!-- right in the head: what plays into the engine left of MIDI in ([IN] the audio input, [SEQ] the sequence
+                 on T1, BPM the clock, in the Breaks panel [▶]/[■] the clock beside it; js/emulator.js initAudioIn(),
+                 initSeq(), initBpm()), MIDI in (the inputs once on), sound on/off; what they say: their tooltips -->
             <div class="emu-tools emu-midi">
+              <div class="emu-ctl" id="emu_ctl"></div>
               <!-- the app shown into the connected module's RAM on a track (js/emulator.js runOnModule(): WRI
                    RAM:<track>, the firmware's ram_engine_load()), until another engine is chosen there or a restart;
                    or into its flash as an extra, beside the ROMs (installOnModule(), js/mcpflash.js writeExtra();
-                   the module restarts), for the user's own app -->
+                   the module restarts), for the user's own app and for a release app the module does not have
+                   (emuModule()) -->
               <span class="emu-run" id="emu_run_box" hidden>
                 <button class="btn" id="emu_run"
                   title="This app on the connected module, from its RAM (nothing is flashed)">Run on module</button>
@@ -169,6 +226,8 @@
                   title="Into the module's flash as an extra, beside the ROMs (Remove Extras deletes it)">Install on
                   module</button>
               </span>
+              <!-- Let's vibe only: the screensaver at once and away again (js/emulator.js screensaver()) -->
+              <button class="btn" id="emu_saver" aria-pressed="false" hidden></button>
               <button class="btn" id="emu_midi_btn" hidden><span class="emu-btn-text">MIDI in</span></button>
               <span class="emu-midi-icon" id="emu_midi_icon" hidden></span>
               <select class="form-select" id="emu_midi" aria-label="MIDI input" hidden></select>
@@ -194,6 +253,16 @@
             </div>
             <div class="emu-col">
               <div class="sc-knobs" id="emu_params" role="group" aria-label="The parameters of the engine shown"></div>
+              <!-- the 303 pattern editor (js/seq303.js): the first page of SYNTH/VA-303 on track 2, which plays the
+                   pattern; beside the outputs of track 1 -->
+              <div class="emu-voice" id="emu_voice" hidden>
+                <div class="small mute" id="emu_voice_name"></div>
+                <div class="sc-knobs" id="emu_voice_params" role="group" aria-label="The parameters of the 303 on track 2"></div>
+                <!-- a four to the floor beside it: DRUMS/VA909-BD on track 3, triggered at every 4th step of track 1 -->
+                <label class="emu-beat small" id="emu_beat_box" title="DRUMS/VA909-BD on track 3 (TRIG-INPUT T2), triggered on the steps 1, 5, 9 and 13 of the pattern" hidden>
+                  <input type="checkbox" class="form-check-input" id="emu_beat"> 4/4 kick <span class="mute">(DRUMS/VA909-BD on track 3)</span>
+                </label>
+              </div>
             </div>
             <!-- the FV1emu dialog (js/fv1emu.js, [FV1emu] of the module page): programs from .spn or .bin files as a bank
                  (FX chooses), a row each with its name and pot names, the bank onto the module -->
@@ -225,10 +294,68 @@
                 </table>
               </div>
             </div>
+            <!-- the 303 pattern editor (js/seq303.js, [303 Patterns] of the module page, SEQ/303-Patterns in the list):
+                 the bank of SEQ/303-Patterns (at most 128 patterns of 16 steps), the steps of the chosen one, a row
+                 each, the bank onto the module as 303PATTERNS; SYNTH/VA-303 on track 2 plays the notes of track 1 -->
+            <div class="emu-bank seq303" id="emu_seq303" hidden>
+              <!-- the pattern on #PAT of the engine (the same one: a click on a row of the bank turns #PAT, #PAT turned
+                   shows its steps): its steps, the one playing marked (as #SHFT and #LEN of the engine play it) -->
+              <section class="seq303-card" aria-labelledby="seq303_title">
+                <div class="seq303-card-head">
+                  <span class="seq303-card-title" id="seq303_title"></span>
+                  <span class="small mute" id="seq303_plays"></span>
+                  <label class="small mute seq303-len">Steps <input class="form-control" id="seq303_len" type="number" min="1" max="16"></label>
+                </div>
+                <div class="seq303-steps" id="seq303_steps"></div>
+                <div class="seq303-tools" id="seq303_tools"></div>
+              </section>
+              <!-- the bank: what goes onto the module as 303PATTERNS, a row per pattern; files, the module, the
+                   built-in patterns -->
+              <section class="seq303-card" aria-labelledby="seq303_bank_title">
+                <div class="seq303-card-head">
+                  <span class="seq303-card-title" id="seq303_bank_title">Bank</span>
+                  <span class="small mute" id="seq303_status"></span>
+                </div>
+                <div class="sc-cmds seq303-bank-cmds">
+                  <span class="seq303-btns">
+                    <button class="btn" id="seq303_load" title="A MIDI file: one saved here as the bank again; any other one on the grid of 16ths, a pattern per bar, after the last (also a 303PATTERNS file as the bank)">Load .mid</button>
+                    <button class="btn" id="seq303_save" title="The bank as a MIDI file: the patterns one after the other, a marker each; loaded here again as it was">Save .mid</button>
+                  </span>
+                  <span class="seq303-btns">
+                    <button class="btn" id="seq303_new" title="A pattern of 16 rests after the last (at most 128)">+ New</button>
+                    <button class="btn" id="seq303_defaults" title="The 100 patterns built into SEQ/303-Patterns, as the bank">Built-in patterns</button>
+                    <button class="btn" id="seq303_module" title="The bank of the module connected (its extra 303PATTERNS)" hidden>From module</button>
+                  </span>
+                  <button class="btn btn-accent" id="seq303_flash">Flash to module</button>
+                </div>
+                <div class="bank-scroll" id="seq303_scroll">
+                  <table class="bank-table" id="seq303_table">
+                    <thead><tr><th>#PAT</th><th>Steps (A accent, ~ slide, - rest)</th><th></th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+            <!-- the loops of DRUMS/Breaks (js/breaks.js, [Breaks] of the module page, DRUMS/Breaks in the list): those of
+                 yaxu/clean-breaks and the module's own, a row each (its ▶ puts Loop on it), checked the ones on the module; [Apply] writes and removes them as <Name>.loop -->
+            <div class="emu-bank" id="emu_breaks" hidden>
+              <div class="sc-cmds">
+                <button class="btn btn-accent" id="breaks_flash" hidden title="Writes the loops checked that the module does not have yet (those of clean-breaks fetched from GitHub and packed here), removes the ones unchecked; without a module connected it connects it first. The module restarts then">Apply</button>
+                <span class="small mute" id="breaks_status"></span>
+              </div>
+              <div class="small mute" id="breaks_info"></div>
+              <!-- the loops of clean-breaks packed for the emulator on the first visit (js/breaks.js loadAll()) -->
+              <div class="bk-progress small mute" id="breaks_progress" hidden><progress value="0" max="1"></progress><span></span></div>
+              <label class="sc-xrow sc-xall" id="breaks_all_row" hidden><input type="checkbox" id="breaks_all"><span>all</span></label>
+              <div class="bank-scroll" id="breaks_scroll"><div id="breaks_list"></div></div>
+            </div>
           </div>
           <div class="emu-foot">
             <!-- the engine's README.md on GitHub (js/emulator.js, appfiles.js appReadme()), hidden when it has none -->
             <a class="btn" id="emu_readme" target="_blank" rel="noopener" title="The description of this engine on GitHub" hidden>README</a>
+            <!-- the app's .bin size, RAM (udynlink header + heap) and estimated CPU % (js/emulator.js), on the Emulator
+                 page and in Let's vibe -->
+            <div class="small mono mute emu-stats" id="emu_stats" hidden></div>
           </div>
         </section>
       </div>
@@ -290,6 +417,13 @@
           <div class="modal-footer pv-foot">
             <span class="small mute" id="pv_note"></span>
             <span class="small mute" id="pv_share_info"></span>
+            <!-- the patch's name (its BLOCK_NAME, machine.cpp): into the bytes of the patch shown, so into the link, the
+                 .syx and Save to module; a slot of the module written back with [Save name] (js/patchview.js) -->
+            <span class="pv-save" id="pv_name_row" hidden>
+              <input class="form-control form-control-sm" id="pv_name" maxlength="16" placeholder="Name"
+                aria-label="The patch's name, shown on the module's PATCH STORAGE page" autocomplete="off">
+              <button class="btn" id="pv_rename" hidden title="Writes the patch with its new name into its slot of the module">Save name</button>
+            </span>
             <!-- a shared patch (?patch=) onto the connected module as Patch-<n> (js/patchview.js saveToModule()) -->
             <span class="pv-save" id="pv_save_row" hidden>
               <select class="form-select form-select-sm" id="pv_save_slot" aria-label="The slot on the module"></select>
@@ -502,10 +636,12 @@
       library:   { html: 'pages/module/module.html', tab: 'module' },
       engines:   { html: 'pages/module/module.html', tab: 'module' },
       home:      { html: 'pages/module/module.html', tab: 'module' },
-      // Live and Debug: pages of the module's, tabs on the module page instead of its title (js/index.js
-      // scModuleTabs; for a module with insiders 2, github.js DEBUG)
-      live:      { html: 'pages/live/live.html', tab: 'module', needsModule: true },
-      debug:     { html: 'pages/debug/debug.html', tab: 'module', needsModule: true },
+      // Monitor and Remote: pages under Module as the Emulator, each with its title and "← Module" over it, opened by
+      // [Monitor] and [Remote] in the sidebar's card, for every module (parts of them for a module with insiders 2,
+      // github.js DEBUG: the Monitor's tools and console, the Remote's Debug key); #debug and #live, their names
+      // before: below
+      monitor:   { html: 'pages/monitor/monitor.html', tab: 'module', needsModule: true },
+      remote:    { html: 'pages/remote/remote.html', tab: 'module', needsModule: true },
       emulator:  { tab: 'module', emulator: true }, // a page of the module's: #emu_page beside #app (js/emulator.js)
       vibe:      { tab: 'module', emulator: true }, // Let's vibe ([Let's vibe] of the module page): #vibe_steps
       loader:    { html: 'pages/loader/loader.html', tab: 'loader' },
@@ -521,6 +657,21 @@
       // a newer route change makes this one stop after each await: the older one must not put its page or module
       // over the newer one
       const gen = ++_routeGen;
+      // #vibe&src=<base64url>: a link with an app's code ([Share link] of Let's vibe, js/mcpui.js): in the fragment,
+      // which the browser does not send to the host (no limit of the host for the address, in no server log). The
+      // route is #vibe, the code goes into its field (openSharedSource; one changed on the way, which does not
+      // decode, says so there); also a link opened in a tab already on the page (only a hashchange then, no reload).
+      // The older ?src= links: js/index.js
+      const shared = /^#vibe&src=(.*)$/s.exec(location.hash);
+      if (shared) {
+        history.replaceState(history.state, '', location.pathname + location.search + '#vibe');
+        import(scBase + 'js/mcpui.js').then(m => m.openSharedSource(shared[1])).catch(err => console.error(err));
+      }
+      // #debug and #live: the names of the Monitor and the Remote page until 2026-12 (tabs of the module page then):
+      // old links and bookmarks, the address then the new one
+      const renamed = { '#debug': '#monitor', '#live': '#remote' }[location.hash];
+      if (renamed)
+        history.replaceState(history.state, '', location.pathname + location.search + renamed);
       const key = location.hash.replace('#', '') || 'module';
       const route = routes[key] || routes.module;
       window.scRouteNeedsModule = !!route.needsModule;
@@ -529,15 +680,18 @@
 
       for (const a of document.querySelectorAll('.sc-nav a'))
         a.classList.toggle('active', a.dataset.tab == route.tab);
+      document.getElementById('monitor_btn').classList.toggle('active', key == 'monitor');
+      document.getElementById('remote_btn').classList.toggle('active', key == 'remote');
 
       // Strip query params only when switching to a different route; ?target= (the type of module: the loader and the
-      // firmware list go by it), ?demo (demo.js), ?emu (js/emulator.js), ?worker (js/github.js, a development server)
-      // stay, and on the first render (a refresh, a link) the route's own params
+      // firmware list go by it), ?demo (demo.js), ?emu and ?sha (js/emulator.js; leaving the Emulator page drops them
+      // there), ?worker (js/github.js, a development server) stay, and on the first render (a refresh, a link) the
+      // route's own params
       if (key !== _currentRouteKey && location.search) {
         const urlParams = new URLSearchParams(window.location.search);
         const kept = new URLSearchParams();
         const own = _currentRouteKey === null ? route.params || [] : [];
-        for (const name of ["target", "demo", "emu", "worker", ...own])
+        for (const name of ["target", "demo", "emu", "sha", "worker", ...own])
           if (urlParams.has(name))
             kept.set(name, urlParams.get(name));
         // ?emu=SYNTH/Plaits readable (URLSearchParams writes %2F)
@@ -546,7 +700,7 @@
       _currentRouteKey = key;
 
       // Cleanup previous route module (if it exported a destroy function); window.scRouteCleanup: one a module set
-      // itself right away, so that it runs also when the module did not finish loading (pages/debug/debug.js)
+      // itself right away, so that it runs also when the module did not finish loading (pages/monitor/monitor.js)
       if (_currentCleanup) {
         try { _currentCleanup(); } catch (e) { console.warn('[router] cleanup error:', e); }
       }
@@ -566,7 +720,7 @@
         app.replaceChildren();
         emuPage.hidden = false;
         document.getElementById("connect").onclick = null;
-        const [emu, usb] = await Promise.all([import('./js/emulator.js'), import('./js/remoteBulk.js')]);
+        const [emu, usb] = await Promise.all([import(scBase + 'js/emulator.js'), import(scBase + 'js/remoteBulk.js')]);
         if (gen !== _routeGen) return;
         emu.showEmulatorPage();
         usb.remoteUsbInit(null, () => { }).catch(err => console.error(err));
@@ -575,13 +729,13 @@
       if (!emuPage.hidden) {
         emuPage.hidden = true;
         app.hidden = false;
-        (await import('./js/emulator.js')).closeEmulator();
+        (await import(scBase + 'js/emulator.js')).closeEmulator();
         if (gen !== _routeGen) return;
       }
 
       // Fetch and inject HTML fragment
       try {
-        const res = await fetch(route.html);
+        const res = await fetch(scBase + route.html);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
         if (gen !== _routeGen) return;
@@ -589,8 +743,6 @@
         // both full HTML documents and plain fragments
         const doc = new DOMParser().parseFromString(text, 'text/html');
         document.getElementById('app').innerHTML = doc.body.innerHTML;
-        if (route.tab == 'module')
-          window.scModuleTabs?.(key); // the title of a page of the module's: the tabs Module, Live, Debug, AI assistant
       } catch (err) {
         console.error('[router] page load error:', err);
         document.getElementById('app').innerHTML =
@@ -605,7 +757,7 @@
       // Uses Blob + sourceURL so Chrome DevTools maps breakpoints to the real file,
       // while the unique blob URL forces re-evaluation on each route visit.
       // Relative imports are resolved to absolute URLs so they work from blob: context.
-      const jsFile = route.html.replace('.html', '.js');
+      const jsFile = scBase + route.html.replace('.html', '.js');
       const jsUrl = new URL(jsFile, location.href).href;
       const jsBase = jsUrl.substring(0, jsUrl.lastIndexOf('/') + 1);
       try {
@@ -621,6 +773,10 @@
         );
         // import.meta.url of a blob: module is the blob URL, files next to the module are relative to jsUrl
         source = source.replace(/\bimport\.meta\.url\b/g, JSON.stringify(jsUrl));
+        // the page's imports first: they take a while, and a route left meanwhile (?emu=: js/index.js goes on to
+        // #emulator) must not run its module, whose elements are gone from #app
+        await Promise.all([...source.matchAll(/^(?:import|\})[^;]*?from\s*['"]([^'"]+)['"]/gm)].map(m => import(m[1])));
+        if (gen !== _routeGen) return;
         const blob = new Blob(
           [source + `\n//# sourceURL=${jsUrl}\n`],
           { type: 'text/javascript' }
@@ -647,7 +803,7 @@
     renderRoute();
   </script>
 
-  <script src="./vendor/bootstrap-5.3.3.bundle.min.js"></script>
+  <script src="./v/bb7ad1ef4d47/vendor/bootstrap-5.3.3.bundle.min.js"></script>
 
 </body>
 

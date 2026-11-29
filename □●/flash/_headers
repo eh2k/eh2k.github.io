@@ -1,0 +1,4 @@
+# Cloudflare (worker/, static assets): what is in v/<version>/ never changes (stage.sh), no request for it on a later
+# visit; index.html, which names the version, is asked for again each time (304). GitHub Pages does not read this file
+/v/*
+  Cache-Control: public, max-age=31536000, immutable
