@@ -1,0 +1,101 @@
+<div class="sc-main">
+  <!-- under Module as the Emulator: "← Module" over the title (index.html routes) -->
+  <div>
+    <a class="sc-back" href="#module">&larr; Module</a>
+    <h1 class="sc-title">Remote</h1>
+  </div>
+  <div class="sc-live-row">
+    <div class="sc-live-col">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-label">Display</span>
+          <span class="small mute mono">128 × 64 · click to enlarge</span>
+          <!-- the patch the tracks play and the saved ones as a diagram (js/patchview.js), with a firmware that has it -->
+          <button class="btn" id="patch_btn" hidden title="The engines of the tracks and how they are wired, also of the saved patches">Patch view</button>
+        </div>
+        <div class="sc-live-top">
+          <button class="sc-oled" id="oled" aria-label="Enlarge the display (Esc closes it)">
+            <canvas id="display" width="128" height="64" aria-label="The module's display"></canvas>
+          </button>
+          <div class="sc-live-keys">
+            <div class="label">keys</div>
+            <div id="remote" class="sc-cmds"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- right of it a panel with two tabs (remote.js showTab()): MIDI, the parameters of the engine as knobs at its top
+         and MIDI to the module, and the settings of its page CLOCK+TIMING+MIDI with [Save] -->
+    <section class="panel sc-live-midi">
+      <div class="panel-head">
+        <div class="sc-cmds rmt-tabs" role="tablist" aria-label="MIDI to the module or its settings">
+          <button class="sc-tab on" id="rmt_tab_midi" role="tab" aria-selected="true" aria-controls="midi"
+            title="Notes, program changes, pitch bend and controllers to the module"><span>MIDI</span></button>
+          <button class="sc-tab" id="rmt_tab_cfg" role="tab" aria-selected="false" aria-controls="settings"
+            title="The module's page CLOCK+TIMING+MIDI: clock source, tempo, trigger delay, MIDI control and the channel of each track"><span>Settings</span></button>
+        </div>
+        <button class="btn" id="cfg_save" disabled hidden title="Stores the module's whole state as it starts with (as the Save key): these settings, the engines and their parameters">Save</button>
+      </div>
+
+      <div class="rmt-pane" id="midi" role="tabpanel" aria-labelledby="rmt_tab_midi">
+        <!-- the parameters of the engine on the module's display, arranged as there (remote.js, js/knobs.js) -->
+        <div class="rmt-params" id="params">
+          <div class="rmt-params-head">
+            <span class="label">parameters</span>
+            <span class="small mute mono" id="params_engine"></span>
+          </div>
+          <div class="sc-knobs" id="knobs" role="group" aria-label="The parameters of the engine on the module's display"></div>
+          <div class="small mute" id="params_note"></div>
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end">
+          <label class="sc-field">send on channel
+            <input class="form-control" type="number" min="1" max="16" value="1" id="midi_channel" />
+          </label>
+          <label class="sc-field" title="the engine at that position of the engine page (its number at the top), from 128 on with bank select">program
+            <input class="form-control" type="number" min="0" max="255" value="0" id="PROGRAM" />
+          </label>
+          <label class="sc-field" style="flex: 1 1 200px">pitch bend (double click: 0)
+            <input type="range" min="-1" max="1" value="0" step="0.01" id="PITCH" />
+          </label>
+        </div>
+        <div id="PIANO" class="sc-keys" role="group" aria-label="Keyboard"></div>
+        <div class="label">controller</div>
+        <div class="sc-faders">
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="CC16" /><span class="n">CC16</span></label>
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="CC17" /><span class="n">CC17</span></label>
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="CC18" /><span class="n">CC18</span></label>
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="CC19" /><span class="n">CC19</span></label>
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="CC20" /><span class="n">CC20</span></label>
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="CC21" /><span class="n">CC21</span></label>
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="CC22" /><span class="n">CC22</span></label>
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="CC23" /><span class="n">CC23</span></label>
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="pan" /><span class="n">Pan</span></label>
+          <label class="sc-fader"><span class="v">64</span><input type="range" min="0" max="127" value="64" id="volume" /><span class="n">Volume</span></label>
+        </div>
+        <!-- the stress test: insiders 2 only (remote.js insiders()) -->
+        <div class="sc-cmds" id="midi_rand_box" hidden><button class="btn" id="midi_rand">RANDOM PROG CHANGES</button><span id="midi_rand_info" class="small mute mono"></span></div>
+      </div>
+
+      <div class="rmt-pane" id="settings" role="tabpanel" aria-labelledby="rmt_tab_cfg" hidden>
+        <!-- as the module's page CLOCK+TIMING+MIDI; a row per track after MIDI-CONTROL (remote.js) -->
+        <div class="sc-cfg" id="cfg">
+          <label class="sc-cfg-row"><span class="name">CLOCK-Source</span>
+            <select class="form-select" id="cfg_clock" disabled></select>
+          </label>
+          <label class="sc-cfg-row" id="cfg_bpm_row" hidden><span class="name">TEMPO (BPM)</span>
+            <input class="form-control" type="number" min="30" max="255" step="1" id="cfg_bpm" disabled />
+          </label>
+          <label class="sc-cfg-row"><span class="name">TRIG-IN-DELAY (ms)</span>
+            <input class="form-control" type="number" min="0" step="0.5" id="cfg_delay" disabled />
+          </label>
+          <label class="sc-cfg-row"><span class="name">MIDI-CONTROL</span>
+            <select class="form-select" id="cfg_midi" disabled></select>
+          </label>
+        </div>
+        <div class="small mute" id="cfg_note"></div>
+      </div>
+    </section>
+  </div>
+
+</div>

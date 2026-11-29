@@ -92,6 +92,11 @@ body {
 .sc-device-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .sc-device-name { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
 .sc-device-sub { font-family: var(--sc-mono); font-size: 12px; color: var(--sc-mute); overflow-wrap: anywhere; }
+/* [Monitor] and [Remote] under the connection (index.html): pages under Module; lit while one shows */
+.sc-page-btn { align-self: stretch; display: flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 30px; padding: 0 10px; font-size: 13px; }
+.sc-page-btn[hidden] { display: none; }
+.sc-page-btn + .sc-page-btn { margin-top: 2px; }
+.sc-page-btn.active { color: var(--sc-text); border-color: var(--sc-accent); box-shadow: inset 0 0 0 1px var(--sc-accent); }
 
 .sc-status { display: inline-flex; align-self: flex-start; white-space: nowrap; align-items: center; gap: 6px; font-size: 13px; border-radius: 999px; padding: 2px 10px; color: var(--sc-mute); background: var(--sc-card2); }
 .sc-status::before { content: ""; width: 7px; height: 7px; border-radius: 2px; border: 1.5px solid var(--sc-mute); box-sizing: border-box; }
@@ -231,6 +236,14 @@ body {
 .sc-side-foot a { color: var(--sc-mute); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
 .sc-side-foot svg { width: 13px; height: 13px; fill: currentColor; }
 .sc-side-foot a:hover { color: var(--sc-text); text-decoration: underline; }
+/* the commit of the web app online (index.html #sc_build, stage.sh): in the foot, but at the right edge of the page
+   on its height (absolute without top/bottom: where it is in the flow vertically, right of the page's width; no
+   ancestor positioned, so the page's own). line-height 18 px: that of the foot's links (12 px x 1.5), centred on them */
+.sc-side-foot .sc-build { position: absolute; right: 20px; font: 10px/18px var(--sc-mono); color: var(--sc-mute); opacity: .55; }
+.sc-side-foot .sc-build:empty { display: none; }
+/* the commit the Emulator page's apps are of (?sha= of its link, js/emulator.js), small beside its title */
+.emu-sha { margin-left: 12px; font: 400 13px var(--sc-mono); color: var(--sc-mute); text-decoration: none; vertical-align: middle; }
+.emu-sha:hover { color: var(--sc-text); text-decoration: underline; }
 
 
 
@@ -249,16 +262,11 @@ body {
 .label { font-size: 13px; color: var(--sc-mute); }
 
 .sc-title { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
-/* the pages of the module as tabs in place of the title (js/index.js scModuleTabs): the page shown as its title */
-.sc-page-tabs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; }
-.sc-page-tabs a { font-size: 20px; font-weight: 600; color: var(--sc-mute); text-decoration: none; letter-spacing: -.01em; }
-.sc-page-tabs a:hover { color: var(--sc-text); }
-.sc-page-tabs a.active { font-size: 28px; font-weight: 700; color: var(--sc-text); }
-.sc-page-tabs a[hidden] { display: none; }
 .mute { color: var(--sc-mute); }
 .small { font-size: 13px; }
 .value { font-family: var(--sc-mono); font-size: 22px; overflow-wrap: anywhere; }
 .warn { color: var(--sc-orange); }
+.form-select.warn { color: var(--sc-orange); } /* a list that says why it is empty (pages/module/firmware.js) */
 
 /* the privacy page: running text */
 .sc-privacy { max-width: 820px; }
@@ -386,7 +394,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .sc-step .title { font-weight: 700; }
 .sc-step .warn { align-self: flex-start; background: var(--sc-orange-bg); border-radius: 8px; padding: 6px 10px; }
 
-/* ---- knobs: the parameters of the engine on the module's display (js/knobs.js; the emulator, the live page) ------ */
+/* ---- knobs: the parameters of the engine on the module's display (js/knobs.js; the emulator, the remote page) ---- */
 
 /* as on the display: the left encoder's parameters left, the right one's right; a knob with its name and value */
 .sc-knobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -420,16 +428,26 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 /* the display and the settings (CLOCK+TIMING+MIDI) one below the other */
 .sc-live-col { flex: 1 1 340px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .sc-live-midi { flex: 999 1 560px; }
+/* its tabs (remote.js showTab()): MIDI and Settings, [Save] right of them on Settings */
+.rmt-tabs { gap: 4px; }
+.rmt-pane { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rmt-pane[hidden] { display: none; }
+/* the parameters at the top of the MIDI tab: "parameters" and the engine over the knobs */
+.rmt-params { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rmt-params-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .sc-live-top { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .sc-live-keys { flex: 1 1 280px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+/* the module's keys (remote.js): small, their rows close together */
+.sc-live-keys .sc-cmds .break { height: 0; }
+.sc-live-keys .btn { min-height: 32px; padding: 0 10px; font-size: 13px; }
 .sc-oled { flex: 0 1 340px; min-width: 0; display: block; background: #000; border: none; border-radius: 10px; padding: 8px; cursor: zoom-in; }
 .sc-oled canvas { display: block; width: 100%; height: auto; border-radius: 4px; image-rendering: pixelated; background: #000; }
 /* enlarged: over the page, 2:1 as big as the window allows */
 .sc-oled.zoom { position: fixed; inset: 0; z-index: 1060; display: flex; align-items: center; justify-content: center; border-radius: 0; padding: 4vmin; background: rgba(0, 0, 0, .88); cursor: zoom-out; }
 .sc-oled.zoom canvas { width: min(92vw, 184vh); }
 
-/* two piano octaves over the whole width: 14 white keys share it, the black ones sit on their borders (debug.js) */
-.sc-keys { display: flex; width: 100%; height: 120px; }
+/* two piano octaves over the whole width: 14 white keys share it, the black ones sit on their borders (live.js) */
+.sc-keys { display: flex; width: 100%; height: 100px; }
 .sc-keys button { touch-action: none; user-select: none; -webkit-user-select: none; flex: 1 1 0; min-width: 0; height: 100%; border: 1px solid var(--sc-line); border-radius: 0 0 6px 6px; background: #e8e9eb; color: #4a4f55; font-family: var(--sc-sans); font-size: 11px; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 8px; }
 .sc-keys button.black { flex: 0 0 4%; margin: 0 -2%; height: 62%; z-index: 1; background: #0c0d0f; color: var(--sc-mute); font-size: 10px; padding-bottom: 6px; }
 .sc-keys button:active { background: var(--sc-fill); color: #fff; }
@@ -443,7 +461,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 
 .sc-faders { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; } /* 10 in a row */
 .sc-fader { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; border-radius: 10px; background: var(--sc-card2); margin: 0; min-width: 0; }
-.sc-fader input { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 130px; accent-color: var(--sc-accent); }
+.sc-fader input { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100px; accent-color: var(--sc-accent); }
 .sc-fader .v { font-family: var(--sc-mono); font-size: 13px; }
 .sc-fader .n { font-size: 12px; color: var(--sc-mute); }
 
@@ -455,10 +473,13 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .sc-console textarea { display: block; width: 100%; box-sizing: border-box; min-height: 220px; resize: vertical; background: var(--sc-bg); color: var(--sc-text); border: none; border-top: 1px solid var(--sc-line); padding: 12px 20px; font-family: var(--sc-mono); font-size: 12px; }
 .sc-console textarea:focus { outline: none; }
 
-/* ---- debug: the module live (pages/debug/monitor.js) ------------------------------------------------------------- */
+/* ---- monitor: the module live (pages/monitor/panels.js) ---------------------------------------------------------- */
 
-.dbg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.dbg-head .sc-title, .dbg-head .sc-page-tabs { margin-right: auto; }
+/* the head: "← Module" and the title, right of them the status and [Pause], at the title's foot */
+.dbg-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.dbg-head .dbg-title { margin-right: auto; }
+.dbg-actions { display: flex; align-items: center; gap: 12px; }
+.dbg-actions .sc-status { align-self: center; }
 /* at most two columns (half the width less the gap as the smallest column), one below 2 x 360 px */
 .dbg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(360px, calc(50% - 10px))), 1fr)); gap: 20px; }
 .dbg-big { display: flex; align-items: baseline; gap: 12px; }
@@ -510,8 +531,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
    beside it or not) */
 #emulator { container: emu / inline-size; }
 .emu-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.emu-foot { display: flex; gap: 10px; }
+.emu-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .emu-foot:not(:has(:not([hidden]))) { display: none; }
+.emu-stats[hidden] { display: none; }
 /* the engine's list with [‹] [›] beside it */
 .emu-app { flex: 0 1 340px; min-width: 0; display: flex; gap: 4px; }
 .emu-app[hidden] { display: none; }
@@ -527,9 +549,17 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 /* [IN Loop]: the test signal at the input of an engine that processes audio, in place of [T1] */
 #emu_keys .emu-input { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--sc-mute); }
 #emu_keys .emu-input .form-select { width: auto; font-family: var(--sc-mono); }
+/* [IN]'s button for an audio file of the user, beside the list: a label with the file input in it, invisible over all
+   of it, so that a tap is on the input (iOS Safari opens the dialog only then, js/emulator.js initAudioIn()) */
+#emu_keys .emu-in-file { position: relative; overflow: hidden; min-height: 31px; padding: 0 8px; cursor: pointer; }
+#emu_keys .emu-in-file input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+#emu_keys .emu-in-file:has(input:focus-visible) { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+#emu_keys .emu-in-file:has(input:disabled) { opacity: .65; pointer-events: none; }
 /* [■ Bass]: the sequence runs (the icon: what a click does), [▶ Bass]: it is stopped */
 #emu_keys .emu-seq .btn { min-height: 31px; gap: 6px; font-family: var(--sc-mono); }
 #emu_keys .emu-seq .btn[aria-pressed="false"] { color: var(--sc-mute); }
+/* BPM: the tempo of the clock (js/emulator.js initBpm()), three digits and the spinner */
+#emu_keys .emu-bpm .form-control { width: 5.2em; min-height: 31px; padding: 2px 4px 2px 8px; font-family: var(--sc-mono); font-size: 13px; }
 .emu-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 /* module and knobs side by side from a panel of 660 px; the head with the engine, the MIDI inputs and [Sound] in one
    line from 840 px */
@@ -592,6 +622,12 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .emu-midi .btn { display: inline-flex; align-items: center; gap: 8px; }
 .emu-icon { flex: none; display: block; }
 .emu-midi-icon { color: var(--sc-mute); }
+/* [Screensaver] (Let's vibe): lit while the screensaver shows; beside [Run on module] in a head under 740 px the moon
+   alone (its name in the tooltip), else the labels of the head break into two lines */
+#emu_saver[aria-pressed="true"] { background: var(--sc-text); color: var(--sc-card); }
+@container emu (max-width: 739.98px) {
+  .emu-tools:has(#emu_run_box:not([hidden])) #emu_saver .emu-btn-text { display: none; }
+}
 /* [MIDI in] and [Sound] right in the head; what they say in their tooltips, orange when it wants something (a click
    for the sound, dropouts, no MIDI) */
 .emu-tools { margin-left: auto; flex-wrap: nowrap; }
@@ -606,6 +642,9 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
   .emu-tools { gap: 6px; }
   .emu-tools .btn { padding: 6px 9px; }
   .emu-btn-text { display: none; }
+  /* Let's vibe with a module: [Run on module], its track and [Install on module] in a row, [Screensaver], [MIDI in]
+     and [Sound] under it (in one row the labels broke into three lines) */
+  .emu-tools:has(#emu_run_box:not([hidden])):has(#emu_saver:not([hidden])) { flex-wrap: wrap; justify-content: flex-end; }
   .sc-emu { gap: 10px; }
   .emu-col { gap: 8px; }
   #emu_params { min-height: 0; grid-auto-rows: 44px; }

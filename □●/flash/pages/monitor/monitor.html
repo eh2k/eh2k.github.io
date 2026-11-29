@@ -1,8 +1,14 @@
 <div class="sc-main">
   <div class="dbg-head">
-    <h1 class="sc-title">Debug</h1>
-    <span id="live_status" class="sc-status">not connected</span>
-    <button class="btn" id="live_toggle" disabled>Pause</button>
+    <!-- under Module as the Emulator: "← Module" over the title, no tabs (index.html routes) -->
+    <div class="dbg-title">
+      <a class="sc-back" href="#module">&larr; Module</a>
+      <h1 class="sc-title">Monitor</h1>
+    </div>
+    <div class="dbg-actions">
+      <span id="live_status" class="sc-status">not connected</span>
+      <button class="btn" id="live_toggle" disabled>Pause</button>
+    </div>
   </div>
   <div id="live_note" class="cmd-note" hidden></div>
 
@@ -61,19 +67,20 @@
         <span class="panel-label">Last crash</span>
         <span>
           <button class="btn dbg-small-btn" id="crash_refresh" disabled>Refresh</button>
-          <button class="btn dbg-small-btn" id="crash_clear" disabled>Clear</button>
+          <button class="btn dbg-small-btn" id="crash_clear" disabled hidden>Clear</button>
         </span>
       </div>
       <div id="crash"><div class="mute small">–</div></div>
     </section>
   </div>
 
-  <section class="panel">
+  <!-- Tools and Console: only for a module with the developer pages (monitor.js insiders()) -->
+  <section class="panel" id="tools_panel" hidden>
     <div class="panel-label">Tools</div>
     <div id="tools_cmds" class="sc-cmds"></div>
   </section>
 
-  <details class="sc-console" open>
+  <details class="sc-console" id="console_panel" open hidden>
     <summary class="panel-label">Console</summary>
     <textarea rows="16" id="log" spellcheck="false" aria-label="Console"></textarea>
   </details>
