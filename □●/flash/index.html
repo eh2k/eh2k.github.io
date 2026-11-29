@@ -29,6 +29,18 @@
           <div class="sc-device-text">
             <span class="sc-device-name" id="device_name">No module</span>
             <span class="sc-status" id="device_status">not connected</span>
+            <!-- pages under Module as the Emulator, lit while one shows (renderRoute), with a module connected
+                 (js/index.js updateHeader()): the module live (#monitor, pages/monitor); the module by remote, its
+                 display, keys, knobs, settings and MIDI (#remote, pages/remote). Parts of them for insiders 2 -->
+            <a class="btn sc-page-btn" id="monitor_btn" href="#monitor" hidden
+              title="The module live: CPU load, inputs, output levels, MIDI in, the last crash"><svg viewBox="0 0 24 24"
+                width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4" /></svg>Monitor</a>
+            <a class="btn sc-page-btn" id="remote_btn" href="#remote" hidden
+              title="The module by remote: its display and keys, the parameters as knobs, clock, timing, MIDI"><svg
+                viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19"
+                  rx="2.5" /><circle cx="12" cy="8" r="2" /><path d="M10 14h4M10 17.5h4" /></svg>Remote</a>
           </div>
         </div>
         <div class="sc-device-sub"><span id="connected"></span><span id="device_fw"></span></div>
@@ -40,17 +52,19 @@
       </div>
 
       <nav class="sc-nav" aria-label="Pages">
-        <!-- Live and Debug: tabs of the module page (js/index.js scModuleTabs), not here -->
+        <!-- Monitor and Remote: pages under Module, their buttons in the card above -->
         <a href="#module" data-tab="module"><span>Module</span><span class="count" id="nav_updates"></span></a>
         <a href="#loader" data-tab="loader"><span>Install loader</span></a>
       </nav>
 
       <!-- at the bottom of the sidebar: the project on GitHub (the release repository; the GitHub mark of Primer
-           Octicons, MIT), the privacy notice (pages/privacy/privacy.html) -->
+           Octicons, MIT), the commit the web app online was put together from (#sc_build: stage.sh writes it in,
+           empty and not shown in the checkout, serve.sh; theme.css shows it at the right edge of the page, on the
+           height of this foot), the privacy notice (pages/privacy/privacy.html) -->
       <div class="sc-side-foot">
         <a href="https://github.com/eh2k/squares-and-circles" target="_blank" rel="noopener"><svg viewBox="0 0 16 16"
             aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
-            /></svg>GitHub</a>
+            /></svg>GitHub</a><span class="sc-build" id="sc_build" title="web app of e87e15e1e4febd77851f4beca92e2423d9e24ec1, 2026-12-09 21:40 UTC">e87e15e1</span>
         <a href="#privacy">Privacy</a>
       </div>
     </aside>
@@ -101,7 +115,7 @@
           <div class="sc-cmds vibe-apps" id="vibe_apps_bar">
             <select class="form-select" id="vibe_app_select" aria-label="Saved apps" title="Your saved Let's vibe apps" hidden></select>
             <button class="btn" id="vibe_app_new" title="Create a new empty app">+ New</button>
-            <button class="btn" id="vibe_paste_share" title="Copy a shareable link containing this app's code" hidden>Share link</button>
+            <button class="btn" id="vibe_paste_share" title="Copy a shareable link containing this app's code (too long for a link: a .zip download)" hidden>Share link</button>
             <button class="btn" id="vibe_app_del" title="Delete the selected app" hidden>Delete</button>
           </div>
         </div>
@@ -157,7 +171,8 @@
               <!-- the app shown into the connected module's RAM on a track (js/emulator.js runOnModule(): WRI
                    RAM:<track>, the firmware's ram_engine_load()), until another engine is chosen there or a restart;
                    or into its flash as an extra, beside the ROMs (installOnModule(), js/mcpflash.js writeExtra();
-                   the module restarts), for the user's own app -->
+                   the module restarts), for the user's own app and for a release app the module does not have
+                   (emuModule()) -->
               <span class="emu-run" id="emu_run_box" hidden>
                 <button class="btn" id="emu_run"
                   title="This app on the connected module, from its RAM (nothing is flashed)">Run on module</button>
@@ -169,6 +184,8 @@
                   title="Into the module's flash as an extra, beside the ROMs (Remove Extras deletes it)">Install on
                   module</button>
               </span>
+              <!-- Let's vibe only: the screensaver at once and away again (js/emulator.js screensaver()) -->
+              <button class="btn" id="emu_saver" aria-pressed="false" hidden></button>
               <button class="btn" id="emu_midi_btn" hidden><span class="emu-btn-text">MIDI in</span></button>
               <span class="emu-midi-icon" id="emu_midi_icon" hidden></span>
               <select class="form-select" id="emu_midi" aria-label="MIDI input" hidden></select>
@@ -229,6 +246,9 @@
           <div class="emu-foot">
             <!-- the engine's README.md on GitHub (js/emulator.js, appfiles.js appReadme()), hidden when it has none -->
             <a class="btn" id="emu_readme" target="_blank" rel="noopener" title="The description of this engine on GitHub" hidden>README</a>
+            <!-- the app's .bin size, RAM (udynlink header + heap) and estimated CPU % (js/emulator.js), on the Emulator
+                 page and in Let's vibe -->
+            <div class="small mono mute emu-stats" id="emu_stats" hidden></div>
           </div>
         </section>
       </div>
@@ -450,6 +470,28 @@
       </div>
     </div>
 
+    <!-- [Breaks] of the Extras (js/breaks.js): the drum loops of yaxu/clean-breaks, packed in the page, onto the module
+         as <Name>.loop for DRUMS/Breaks -->
+    <div class="modal fade" id="breaks_dialog" tabindex="-1" aria-labelledby="bk_title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header pv-head">
+            <h1 class="modal-title" id="bk_title">Breaks</h1>
+            <span class="small mute" id="bk_info"></span>
+          </div>
+          <div class="modal-body">
+            <label class="sc-xrow sc-xall" id="bk_all_row"><input type="checkbox" id="bk_all"><span>all</span></label>
+            <div id="bk_list"></div>
+            <div class="small mute" id="bk_note"></div>
+          </div>
+          <div class="modal-footer pv-foot">
+            <button class="btn" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-accent" id="bk_flash" disabled>Write</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- the calibration of a module: CV inputs and outputs, flags, its device id; shared as ?calib= (js/calibview.js) -->
     <div class="modal fade" id="calib_view" tabindex="-1" aria-labelledby="cv_title" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -502,10 +544,12 @@
       library:   { html: 'pages/module/module.html', tab: 'module' },
       engines:   { html: 'pages/module/module.html', tab: 'module' },
       home:      { html: 'pages/module/module.html', tab: 'module' },
-      // Live and Debug: pages of the module's, tabs on the module page instead of its title (js/index.js
-      // scModuleTabs; for a module with insiders 2, github.js DEBUG)
-      live:      { html: 'pages/live/live.html', tab: 'module', needsModule: true },
-      debug:     { html: 'pages/debug/debug.html', tab: 'module', needsModule: true },
+      // Monitor and Remote: pages under Module as the Emulator, each with its title and "← Module" over it, opened by
+      // [Monitor] and [Remote] in the sidebar's card, for every module (parts of them for a module with insiders 2,
+      // github.js DEBUG: the Monitor's tools and console, the Remote's Debug key); #debug and #live, their names
+      // before: below
+      monitor:   { html: 'pages/monitor/monitor.html', tab: 'module', needsModule: true },
+      remote:    { html: 'pages/remote/remote.html', tab: 'module', needsModule: true },
       emulator:  { tab: 'module', emulator: true }, // a page of the module's: #emu_page beside #app (js/emulator.js)
       vibe:      { tab: 'module', emulator: true }, // Let's vibe ([Let's vibe] of the module page): #vibe_steps
       loader:    { html: 'pages/loader/loader.html', tab: 'loader' },
@@ -521,6 +565,21 @@
       // a newer route change makes this one stop after each await: the older one must not put its page or module
       // over the newer one
       const gen = ++_routeGen;
+      // #vibe&src=<base64url>: a link with an app's code ([Share link] of Let's vibe, js/mcpui.js): in the fragment,
+      // which the browser does not send to the host (no limit of the host for the address, in no server log). The
+      // route is #vibe, the code goes into its field (openSharedSource; one changed on the way, which does not
+      // decode, says so there); also a link opened in a tab already on the page (only a hashchange then, no reload).
+      // The older ?src= links: js/index.js
+      const shared = /^#vibe&src=(.*)$/s.exec(location.hash);
+      if (shared) {
+        history.replaceState(history.state, '', location.pathname + location.search + '#vibe');
+        import('./js/mcpui.js').then(m => m.openSharedSource(shared[1])).catch(err => console.error(err));
+      }
+      // #debug and #live: the names of the Monitor and the Remote page until 2026-12 (tabs of the module page then):
+      // old links and bookmarks, the address then the new one
+      const renamed = { '#debug': '#monitor', '#live': '#remote' }[location.hash];
+      if (renamed)
+        history.replaceState(history.state, '', location.pathname + location.search + renamed);
       const key = location.hash.replace('#', '') || 'module';
       const route = routes[key] || routes.module;
       window.scRouteNeedsModule = !!route.needsModule;
@@ -529,15 +588,18 @@
 
       for (const a of document.querySelectorAll('.sc-nav a'))
         a.classList.toggle('active', a.dataset.tab == route.tab);
+      document.getElementById('monitor_btn').classList.toggle('active', key == 'monitor');
+      document.getElementById('remote_btn').classList.toggle('active', key == 'remote');
 
       // Strip query params only when switching to a different route; ?target= (the type of module: the loader and the
-      // firmware list go by it), ?demo (demo.js), ?emu (js/emulator.js), ?worker (js/github.js, a development server)
-      // stay, and on the first render (a refresh, a link) the route's own params
+      // firmware list go by it), ?demo (demo.js), ?emu and ?sha (js/emulator.js; leaving the Emulator page drops them
+      // there), ?worker (js/github.js, a development server) stay, and on the first render (a refresh, a link) the
+      // route's own params
       if (key !== _currentRouteKey && location.search) {
         const urlParams = new URLSearchParams(window.location.search);
         const kept = new URLSearchParams();
         const own = _currentRouteKey === null ? route.params || [] : [];
-        for (const name of ["target", "demo", "emu", "worker", ...own])
+        for (const name of ["target", "demo", "emu", "sha", "worker", ...own])
           if (urlParams.has(name))
             kept.set(name, urlParams.get(name));
         // ?emu=SYNTH/Plaits readable (URLSearchParams writes %2F)
@@ -546,7 +608,7 @@
       _currentRouteKey = key;
 
       // Cleanup previous route module (if it exported a destroy function); window.scRouteCleanup: one a module set
-      // itself right away, so that it runs also when the module did not finish loading (pages/debug/debug.js)
+      // itself right away, so that it runs also when the module did not finish loading (pages/monitor/monitor.js)
       if (_currentCleanup) {
         try { _currentCleanup(); } catch (e) { console.warn('[router] cleanup error:', e); }
       }
@@ -589,8 +651,6 @@
         // both full HTML documents and plain fragments
         const doc = new DOMParser().parseFromString(text, 'text/html');
         document.getElementById('app').innerHTML = doc.body.innerHTML;
-        if (route.tab == 'module')
-          window.scModuleTabs?.(key); // the title of a page of the module's: the tabs Module, Live, Debug, AI assistant
       } catch (err) {
         console.error('[router] page load error:', err);
         document.getElementById('app').innerHTML =

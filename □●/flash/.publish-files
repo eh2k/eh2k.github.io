@@ -12,6 +12,8 @@ js/appbuild/wasi.mjs
 js/appbuild/whitelist.mjs
 js/appbuild/worker.js
 js/appfiles.js
+js/breakpack.mjs
+js/breaks.js
 js/calibview.js
 js/demo.js
 js/dfuse.js
@@ -35,11 +37,6 @@ js/syx.js
 js/targets.js
 js/vibestore.js
 js/zip.js
-pages/debug/debug.html
-pages/debug/debug.js
-pages/debug/monitor.js
-pages/live/live.html
-pages/live/live.js
 pages/loader/loader.html
 pages/loader/loader.js
 pages/module/apps.js
@@ -48,8 +45,13 @@ pages/module/firmware.js
 pages/module/module.html
 pages/module/module.js
 pages/module/notes.js
+pages/monitor/monitor.html
+pages/monitor/monitor.js
+pages/monitor/panels.js
 pages/privacy/privacy.html
 pages/privacy/privacy.js
+pages/remote/remote.html
+pages/remote/remote.js
 remote/index.html
 roms.json
 theme.css
@@ -67,6 +69,7 @@ vendor/halfmoon-2.0.2.min.css
 vendor/intel-hex-1.4.0.js
 vendor/README.md
 vendor/webmidi-3.1.14.esm.min.js
+wasm/amen.wav
 wasm/demo.mjs
 wasm/demo.wasm
 wasm/vibe.bin

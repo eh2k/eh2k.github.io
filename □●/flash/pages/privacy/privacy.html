@@ -1,12 +1,13 @@
 <!-- the PRIVACY page (#privacy, linked at the bottom of the sidebar, index.html); what it says has to stay true to
-     what the app does: js/github.js previewFor() and worker/src/worker.js, worker/wrangler.toml (section 3),
+     what the app does: js/github.js previewFor(), reportVibe(), reportExtra() and worker/src/worker.js,
+     worker/schema.sql, worker/wrangler.toml (section 3),
      js/github.js, js/appfiles.js, js/flasher.js, pages/module/notes.js, worker/deploy.sh (section 2), js/mcp.js,
      js/mcpui.js, js/mcpflash.js, js/emulator.js, js/appbuild.js, worker/src/mcp.js, worker/schema.sql (section 4),
-     js/remoteBulk.js, pages/module/module.js, js/appbuild/worker.js (section 5). "Last updated": the date of each change of the text -->
+     js/remoteBulk.js, pages/module/module.js, js/appbuild/worker.js, js/emulator.js (section 5). "Last updated": the date of each change of the text -->
 <div class="sc-main sc-privacy">
   <section class="panel">
     <h1 class="sc-title">Privacy notice</h1>
-    <p class="mute">Last updated: 28 November 2026</p>
+    <p class="mute">Last updated: 9 December 2026</p>
     <p>This web app connects to your Squares &amp; Circles module over USB in your browser, shows its firmware and apps
       and updates them. It sets no cookies and uses no analytics service. The data of your module stay in your browser,
       except those of the module register (section 3) and, if you connect an AI assistant, those it asks for (section
@@ -35,17 +36,19 @@
   <section class="panel">
     <h2>3. Module register</h2>
     <p>Each time a module connects, the page sends its serial number, type and firmware version to our server
-      (squares-and-circles.eh2k.workers.dev), and its serial number again when an app of your own is put onto it. The
-      server keeps per module: serial number, type, firmware version and since when, first and last report and how many,
+      (squares-and-circles.eh2k.workers.dev), and its serial number again when an app of your own is put onto it or an
+      extra is installed on it (with the kind of extra: a machine's drum ROMs, the banks of DXFM or FV1emu, the loops of
+      Breaks and which ones, an app or an app's data). The server keeps per module: serial number, type, firmware version and since when, first and last report and how many,
       how often an app of your own (Let's vibe, your AI assistant) was put onto it, whether it is an Insiders module
       that gets the next release before it is published (and whether also our developer pages), and a note of ours. It
       answers whether the module gets that release (and those pages). It also counts, without the serial number, how
-      many modules are new, updated to another firmware version or active per month, by type and firmware version; these
-      counts are anonymous and kept. It does not keep your IP address, where you are, your browser's details or the
+      many modules are new, updated to another firmware version or active per month, by type and firmware version, and
+      how often each kind of extra (and each loop of Breaks) is installed per month, by type (the serial number only tells the server the type and
+      whether you objected, it is not kept with these counts); these counts are anonymous and kept. It does not keep your IP address, where you are, your browser's details or the
       single reports; to find errors, Cloudflare logs each request for us (your IP address and browser among its data)
       for at most 7 days. There is no automated decision-making or profiling.</p>
-    <p>Purpose: to know how many modules use the firmware and which versions and how much apps of their own are tried
-      on them, to help with problems and to give Insiders modules the release under test. An entry is deleted 24 months
+    <p>Purpose: to know how many modules use the firmware and which versions, which extras are installed and how much
+      apps of their own are tried on them, to help with problems and to give Insiders modules the release under test. An entry is deleted 24 months
       after its last report (an Insiders module's when it is no longer one), on request at once. Processor: Cloudflare,
       Inc., 101 Townsend St., San Francisco, CA 94107, USA, under its Data Processing Addendum. Legal basis: Art.
       6(1)(f) GDPR, our legitimate interest in these purposes; the page reads these data from your module anyway, for
@@ -76,8 +79,9 @@
     <h2>5. Stored in your browser</h2>
     <p>The type of module you chose last, the serial number of the module connected last (to find it again), that you
       have seen the note on the module register and, if you use the AI assistant, the random key of its address and the
-      app it played last in Let's vibe (local storage), and the compiler the page loads when an app is built here for
-      the first time (section 2; cache storage). You can delete them with your browser's site data. Legal basis:
+      app it played last in Let's vibe (local storage), an audio file you chose as the input of the emulator
+      (IndexedDB; it is not uploaded), and the compiler the page loads when an app is built here for the first time
+      (section 2; cache storage). You can delete them with your browser's site data. Legal basis:
       § 25(2) No. 2 TDDDG.</p>
   </section>
 
